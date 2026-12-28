@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oh-My-CPA for TerraMaster TOS 7 — help and privacy policy</title>
+<style>
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:860px;margin:0 auto;padding:24px;line-height:1.55;color:#1f2937;background:#fff}
+h1{font-size:1.8em;margin-bottom:.2em}h2{margin-top:1.8em;border-bottom:1px solid #e5e7eb;padding-bottom:.2em}
+code,pre{background:#f3f4f6;border-radius:4px;padding:2px 5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+nav a{margin-right:14px}.muted{color:#6b7280;font-size:.9em}
+</style>
+</head>
+<body>
+<h1>Oh-My-CPA for TerraMaster TOS 7</h1>
+<p class="muted">Package 0.5.6 (upstream 0.5.6) · publisher Venel · license of the application: MIT</p>
+<nav><a href="#usage">How to use</a><a href="#details">Technical details</a><a href="#privacy">Privacy policy</a><a href="#support">Support</a></nav>
+<p>Oh-My-CPA is a modern self-hosted web console for CLIProxyAPI v8+ providing provider and OAuth management, live routing, request analytics, model pricing and MCP observability.</p>
+<h2>Features</h2>
+<ul>
+<li>Web dashboard for managing CLIProxyAPI v8+ providers, OAuth sessions and live routing rules</li>
+<li>Local SQLite request analytics, token usage tracking and model cost estimates</li>
+<li>MCP observability and health status monitoring (/api/healthz)</li>
+<li>Hardened non-root container (UID 10001:10001) with auto-generated 0600 secrets and no Docker socket updater</li>
+</ul>
+<h2 id="usage">How to use</h2>
+<ol>
+<li>Install DockerEngine from the TOS App Center if it is not installed yet, then install Oh-My-CPA.</li>
+<li>Open the app from the TOS desktop or go to <code>http://&lt;NAS-IP&gt;:18092</code>.</li>
+<li>Open http://<NAS-IP>:18092/ to access the Oh-My-CPA web console.</li>
+<li>Sign in using the CPA management key stored in /Volume1/DockerAppData/oh-my-cpa/data/.secrets/cpa_management_key (or set your own CPA management key and OMCPA_CPA_BASE_URL to connect an existing CLIProxyAPI server).</li>
+<li>All usage history, routing metadata and generated keys are stored locally in /Volume1/DockerAppData/oh-my-cpa/data.</li>
+<li>The Docker-socket self-updater is disabled by design for NAS security; update via the TerraMaster App Center.</li>
+</ol>
+<h2 id="details">Technical details</h2>
+<ul>
+<li>Docker image: <code>wiziscool/oh-my-cpa:0.5.6</code> from Docker Hub, pinned by digest for x86_64 and aarch64.</li>
+<li>Runs as non-root UID:GID <code>10001:10001</code> with <code>cap_drop: [ALL]</code>, <code>no-new-privileges:true</code>, <code>init: true</code>; no privileged mode, no host network.</li>
+<li>Ports (NAS → container):<ul>
+<li>18092 → 8080 (web interface, http)</li>
+</ul></li>
+<li>Data folders (NAS → container):<ul>
+<li>DockerAppData/oh-my-cpa/data → /data</li>
+</ul></li>
+<li>No timezone is forced: the app uses the NAS timezone.</li>
+</ul>
+<h2 id="privacy">Privacy policy</h2>
+<p class="muted">Last updated: 2026-12-28. The same text is kept in <a href="https://github.com/v3nel/tos-oh-my-cpa/blob/main/PRIVACY.md">PRIVACY.md</a>.</p>
+<h3>1. Who is responsible (Data Controller)</h3>
+<p>The app is self-hosted on your NAS. You are the only controller of its data. The package author (Venel) runs no server for it and receives no data: no telemetry, analytics, or crash reports are added.</p>
+<h3>2. What is stored, and where</h3>
+<ul>
+<li>CLIProxyAPI usage records, request metadata (model, tokens, latency, estimated cost), provider settings, and locally generated encryption/management keys stored in /Volume1/DockerAppData/oh-my-cpa/data.</li>
+<li>DockerAppData/oh-my-cpa/data (mounted at /data): SQLite usage database, configuration and generated secrets (.secrets/)</li>
+</ul>
+<h3>3. Retention period</h3>
+<p>Request records default to 90 days retention (configurable via OMCPA_USAGE_RETENTION_DAYS); aggregated usage facts remain in /Volume1/DockerAppData/oh-my-cpa/data until you delete them or uninstall and remove the data folder. Uninstalling keeps the data folder unless you choose to delete the application data; when you do, it is permanently removed.</p>
+<h3>4. Your rights &amp; self-service procedure (Access, Rectification, Export, Deletion)</h3>
+<ul>
+<li><strong>Access</strong>: Open the application UI or browse <code>/Volume1/DockerAppData/oh-my-cpa</code> in the TOS File Manager.</li>
+<li><strong>Rectification (Correction)</strong>: Edit records directly in the application UI or edit config files in <code>/Volume1/DockerAppData/oh-my-cpa</code>.</li>
+<li><strong>Portability (Export)</strong>: Export from the application UI or copy <code>/Volume1/DockerAppData/oh-my-cpa</code> via TOS File Manager.</li>
+<li><strong>Erasure (Deletion)</strong>: Delete items in the UI, or uninstall with "Delete application data" in App Center, or remove <code>/Volume1/DockerAppData/oh-my-cpa</code>.</li>
+</ul>
+<p>If other users access your NAS instance, you are responsible for answering their requests (GDPR Articles 15–21 where applicable).</p>
+<h3>5. Security measures</h3>
+<ul>
+<li>The containers run as a non-root user (UID:GID 10001:10001), with all Linux capabilities dropped and no-new-privileges set.</li>
+<li>No privileged mode, no host network, no Docker socket and no reserved TOS system port are used.</li>
+<li>The image is pulled from Docker Hub and pinned by digest (wiziscool/oh-my-cpa:0.5.6).</li>
+<li>Runs as non-root UID 10001:10001 with cap_drop: [ALL], no-new-privileges:true, init: true, and without the root Docker-socket updater sidecar.</li>
+<li>Master and management keys are generated on first boot with umask 077, chmod 700 on .secrets and chmod 600 on key files, and are never logged to stdout/stderr.</li>
+<li>Container runs as non-root with <code>cap_drop: [ALL]</code>, <code>no-new-privileges:true</code>, <code>init: true</code>, and restrictive file permissions on generated secrets.</li>
+<li>Keep the NAS and the app updated, use strong passwords, and do not expose the port to the Internet without an HTTPS reverse proxy.</li>
+</ul>
+<h3>6. Third-party APIs &amp; data sharing</h3>
+<p>The TOS 7 package shares nothing with third parties. Outbound network connections and third-party APIs used by the application:</p>
+<ul>
+<li>Connects to the CLIProxyAPI instance you configure via OMCPA_CPA_BASE_URL (defaults to local http://127.0.0.1:8317).</li>
+<li>Optional third-party endpoints: when used, Oh-My-CPA may contact the CPA Usage Ranking service (https://ranking.router-for.ai, configurable via OMCPA_RANKING_SERVICE_URL) or provider OAuth endpoints initiated by the operator; update checks are disabled by default (OMCPA_UPDATE_CHECK_ENABLED=false).</li>
+<li>No telemetry or analytics are sent to the package publisher.</li>
+</ul>
+<p class="muted">If no external services are listed above, the application operates 100% locally with zero third-party API calls or external data transfers.</p>
+<h3>7. Deletion channel and contact</h3>
+<ul>
+<li><strong>Deletion channel</strong>: App Center → Oh-My-CPA → Uninstall → delete application data, or delete <code>/Volume1/DockerAppData/oh-my-cpa</code> in TOS File Manager.</li>
+<li><strong>Package or policy questions</strong>: <a href="https://github.com/v3nel/tos-oh-my-cpa/issues">https://github.com/v3nel/tos-oh-my-cpa/issues</a> (do not post personal data).</li>
+</ul>
+<h2 id="support">Support</h2>
+<ul>
+<li>Package: <a href="https://github.com/v3nel/tos-oh-my-cpa">https://github.com/v3nel/tos-oh-my-cpa</a></li>
+<li>Application (upstream): <a href="https://github.com/WizisCool/oh-my-cpa">https://github.com/WizisCool/oh-my-cpa</a> · issues: <a href="https://github.com/WizisCool/oh-my-cpa/issues">https://github.com/WizisCool/oh-my-cpa/issues</a></li>
+</ul>
+</body>
+</html>

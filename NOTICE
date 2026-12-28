@@ -1,0 +1,9 @@
+This repository packages Oh-My-CPA for TerraMaster TOS 7.
+
+Oh-My-CPA: https://github.com/WizisCool/oh-my-cpa
+License of Oh-My-CPA: MIT. Copyright (c) WizisCool.
+The package does not modify or redistribute the application: it references the
+upstream Docker Hub image wiziscool/oh-my-cpa:0.5.6, pinned by digest.
+
+The packaging files in this repository (compose files, metadata, scripts,
+documentation) are MIT-licensed, see LICENSE.

@@ -1,0 +1,100 @@
+{
+  "app_id": "oh-my-cpa",
+  "name": "Oh-My-CPA",
+  "image": "wiziscool/oh-my-cpa",
+  "tag": "0.5.6",
+  "pkg_version": "0.5.6",
+  "license": "MIT",
+  "copyright": "Copyright (c) WizisCool.",
+  "official_url": "https://github.com/WizisCool/oh-my-cpa",
+  "category": [
+    "Artificial_Intelligence",
+    "Development_Tools"
+  ],
+  "uid": 10001,
+  "gid": 10001,
+  "ui": {
+    "host_port": 18092,
+    "container_port": 8080,
+    "protocol": "http",
+    "path": "/"
+  },
+  "volumes": [
+    {
+      "host_subpath": "data",
+      "container_path": "/data",
+      "note": "SQLite usage database, configuration and generated secrets (.secrets/)"
+    }
+  ],
+  "env": {
+    "OMCPA_DATA_DIR": "/data",
+    "OMCPA_LISTEN_ADDR": "0.0.0.0:8080",
+    "OMCPA_CPA_BASE_URL": "http://127.0.0.1:8317",
+    "OMCPA_UPDATER_ENABLED": "false",
+    "OMCPA_UPDATE_CHECK_ENABLED": "false",
+    "OMCPA_UPDATE_CHECK_ON_PAGE_LOAD": "false",
+    "HOME": "/data"
+  },
+  "init_script": "mkdir -p /data/.secrets\nchmod 700 /data/.secrets\nif [ ! -s /data/.secrets/master_key ]; then\n  od -An -tx1 -N32 /dev/urandom | tr -d ' \\n' > /data/.secrets/master_key\n  chmod 600 /data/.secrets/master_key\nfi\nif [ ! -s /data/.secrets/cpa_management_key ]; then\n  od -An -tx1 -N24 /dev/urandom | tr -d ' \\n' > /data/.secrets/cpa_management_key\n  chmod 600 /data/.secrets/cpa_management_key\nfi\nchmod 600 /data/.secrets/master_key /data/.secrets/cpa_management_key\nif [ -z \"${OMCPA_MASTER_KEY:-}\" ]; then\n  export OMCPA_MASTER_KEY=\"$(cat /data/.secrets/master_key)\"\nfi\nif [ -z \"${OMCPA_CPA_MANAGEMENT_KEY:-}\" ]; then\n  export OMCPA_CPA_MANAGEMENT_KEY=\"$(cat /data/.secrets/cpa_management_key)\"\nfi\nexec /usr/local/bin/oh-my-cpa\n",
+  "healthcheck": "image",
+  "limits": {
+    "cpus": "1.0",
+    "memory": "512M"
+  },
+  "summary": {
+    "en-us": "Oh-My-CPA is a modern self-hosted web console for CLIProxyAPI v8+ providing provider and OAuth management, live routing, request analytics, model pricing and MCP observability.",
+    "fr-fr": "Oh-My-CPA est une console web auto-hébergée moderne pour CLIProxyAPI v8+, offrant la gestion des fournisseurs et OAuth, le routage en direct, l'analytique des requêtes, le suivi des coûts modèles et l'observabilité MCP.",
+    "zh-cn": "Oh-My-CPA 是面向 CLIProxyAPI v8+ 的现代自托管 Web 控制台，提供服务商与 OAuth 管理、实时路由、请求分析、模型定价及 MCP 可观测性。",
+    "zh-hk": "Oh-My-CPA 是面向 CLIProxyAPI v8+ 的現代自託管 Web 主控台，提供服務商與 OAuth 管理、即時路由、請求分析、模型定價及 MCP 可觀測性。"
+  },
+  "important": {
+    "en-us": "On first start, Oh-My-CPA generates a random 64-hex master key and placeholder management key inside /Volume1/DockerAppData/oh-my-cpa/data/.secrets/ (chmod 600). To connect your CLIProxyAPI instance, set OMCPA_CPA_BASE_URL and replace .secrets/cpa_management_key with your CPA plaintext management key (which is also the console login password), then restart."
+  },
+  "features_en": [
+    "Web dashboard for managing CLIProxyAPI v8+ providers, OAuth sessions and live routing rules",
+    "Local SQLite request analytics, token usage tracking and model cost estimates",
+    "MCP observability and health status monitoring (/api/healthz)",
+    "Hardened non-root container (UID 10001:10001) with auto-generated 0600 secrets and no Docker socket updater"
+  ],
+  "usage_en": [
+    "Open http://<NAS-IP>:18092/ to access the Oh-My-CPA web console.",
+    "Sign in using the CPA management key stored in /Volume1/DockerAppData/oh-my-cpa/data/.secrets/cpa_management_key (or set your own CPA management key and OMCPA_CPA_BASE_URL to connect an existing CLIProxyAPI server).",
+    "All usage history, routing metadata and generated keys are stored locally in /Volume1/DockerAppData/oh-my-cpa/data.",
+    "The Docker-socket self-updater is disabled by design for NAS security; update via the TerraMaster App Center."
+  ],
+  "privacy": {
+    "stored": [
+      "CLIProxyAPI usage records, request metadata (model, tokens, latency, estimated cost), provider settings, and locally generated encryption/management keys stored in /Volume1/DockerAppData/oh-my-cpa/data."
+    ],
+    "network": [
+      "Connects to the CLIProxyAPI instance you configure via OMCPA_CPA_BASE_URL (defaults to local http://127.0.0.1:8317).",
+      "Optional third-party endpoints: when used, Oh-My-CPA may contact the CPA Usage Ranking service (https://ranking.router-for.ai, configurable via OMCPA_RANKING_SERVICE_URL) or provider OAuth endpoints initiated by the operator; update checks are disabled by default (OMCPA_UPDATE_CHECK_ENABLED=false).",
+      "No telemetry or analytics are sent to the package publisher."
+    ],
+    "retention": "Request records default to 90 days retention (configurable via OMCPA_USAGE_RETENTION_DAYS); aggregated usage facts remain in /Volume1/DockerAppData/oh-my-cpa/data until you delete them or uninstall and remove the data folder.",
+    "security": [
+      "Runs as non-root UID 10001:10001 with cap_drop: [ALL], no-new-privileges:true, init: true, and without the root Docker-socket updater sidecar.",
+      "Master and management keys are generated on first boot with umask 077, chmod 700 on .secrets and chmod 600 on key files, and are never logged to stdout/stderr."
+    ]
+  },
+  "smoke": {
+    "path": "/",
+    "status": [
+      200
+    ],
+    "timeout_s": 90,
+    "checks": [
+      {
+        "path": "/api/healthz",
+        "status": [
+          200
+        ]
+      }
+    ]
+  },
+  "publisher": "Venel",
+  "github_owner": "v3nel",
+  "support_url": "https://github.com/WizisCool/oh-my-cpa/issues",
+  "upstream_version": "0.5.6",
+  "extra_ports": []
+}
